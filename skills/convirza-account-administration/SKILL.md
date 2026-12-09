@@ -9,7 +9,7 @@ Account changes affect who can get in and who can be reached. Look everything up
 
 ## Workflow — the hierarchy comes first
 
-Every resource in Convirza belongs to one organization unit (`org_unit_id`). Before any scoped read or any create, call `list_groups` with `view` "tree" and work from real IDs. `list_groups` with `view` "org_list" and an `org_unit_id` returns a subtree (parent plus two levels) when the full tree is unwieldy; `list_groups` with an `id` gives one unit in full.
+Every resource in Convirza belongs to one organization unit (`org_unit_id`). When the user names a group, find its ID with `list_groups` with `view` "tree" and work from real IDs. When they name none, leave the org unit out: tools default it to the signed-in user's own group (`create_group` makes a child of it). `list_groups` with `view` "org_list" and an `org_unit_id` returns a subtree (parent plus two levels) when the full tree is unwieldy; `list_groups` with an `id` gives one unit in full.
 
 ## Workflow — onboarding a user
 
@@ -27,7 +27,7 @@ Every resource in Convirza belongs to one organization unit (`org_unit_id`). Bef
 
 ## Workflow — groups
 
-`create_group` and `update_group` require **Admin**. `delete_group` is a soft delete and is **not guarded**: the API deletes the group even when it still has child groups, users or tracking numbers. Before asking for approval, check `list_groups` and `list_users` with that `org_unit_id`, and tell the user exactly what is still inside. `update_group` changes only the fields you send.
+`create_group` and `update_group` require **Admin**; both take the industry by name (`industry`, e.g. "General Practice"). `delete_group` is a soft delete and is **not guarded**: the API deletes the group even when it still has child groups, users or tracking numbers. Before asking for approval, check `list_groups` and `list_users` with that `org_unit_id`, and tell the user exactly what is still inside. `update_group` changes only the fields you send.
 
 ## Workflow — blacklist
 
@@ -52,7 +52,6 @@ Every resource in Convirza belongs to one organization unit (`org_unit_id`). Bef
 | Tags                | `list_tags`                                 | `create_tag` (accepts several; reports duplicates), `update_tag` (rename), `delete_tag` (soft) |
 | Blacklist           | `list_blacklist`                            | `add_to_blacklist`, `delete_from_blacklist` (one or many `caller_ids`)                         |
 | API credentials     | `list_oauth_credentials`                    | `create_oauth_credential`, `rotate_oauth_secret`, `delete_oauth_credential` — Admin            |
-| Reference data      | `list_industries`                           | —                                                                                              |
 | Cross-entity lookup | `search`, `fetch`                           | —                                                                                              |
 
 ## Common issues

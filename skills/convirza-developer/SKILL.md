@@ -12,10 +12,10 @@ This skill writes code in the user's repository and configures their Convirza ac
 ## Workflow — website call tracking (DNI)
 
 1. `list_dni_settings` to confirm DNI is set up for the org unit. If it is not, setting it up with `create_dni_setting` changes what visitors see on the live site — confirm that separately (see `convirza-number-provisioning`).
-2. `get_dni_snippet` with the `org_unit_ids`. It returns the code to paste into the `<head>`, placement guidance and verification steps. An org unit without DNI, or outside the user's access, comes back under Errors.
+2. `list_dni_settings` with `view` "snippet" and the `org_unit_ids` (default: the user's own group). It returns the code to paste into the `<head>`, placement guidance and verification steps. An org unit without DNI, or outside the user's access, comes back under Errors.
 3. Find the **one shared head** that every page renders: the root layout, `_document`, `index.html`, or the base template. Do not paste the snippet into individual pages.
 4. Search the codebase for an existing Convirza snippet first. If one is there, compare it with the new one and replace it — never install two.
-5. Insert the snippet unchanged, show the diff, and wait for approval. Then hand the user the verification steps `get_dni_snippet` returned; the swap can only be checked on a deployed page.
+5. Insert the snippet unchanged, show the diff, and wait for approval. Then hand the user the verification steps the snippet view returned; the swap can only be checked on a deployed page.
 
 ## Workflow — receiving events
 
@@ -96,7 +96,7 @@ Then the user creates the webhook in the Convirza portal, and you create the cal
 | Creating a subscription fails with 400 | The endpoint is not deployed, is not HTTPS, took over 5 seconds, or rejected the unsigned test request               |
 | The same event is handled twice        | Retries reuse `X-Webhook-Idempotency-Key`. De-duplicate on it, not on `X-Webhook-ID`                                 |
 | Token request returns 401              | Wrong key or secret, or the credential was rotated or deleted. Check with `list_oauth_credentials`                   |
-| Phone numbers on the site never change | DNI is not enabled for that org unit, or the snippet is missing from the shared head. Recheck with `get_dni_snippet` |
+| Phone numbers on the site never change | DNI is not enabled for that org unit, or the snippet is missing from the shared head. Recheck with `list_dni_settings` `view` "snippet" |
 
 ## When to decline or ask first
 

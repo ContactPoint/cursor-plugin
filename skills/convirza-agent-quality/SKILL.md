@@ -18,16 +18,16 @@ Answer performance questions from Convirza's scored data, not from raw call coun
 
 ## Tools
 
-| Goal                    | Tool                                      | Notes                                                                                                     |
-| ----------------------- | ----------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Compare agents          | `get_agent_performance`                   | Admin, Standard or Read Only. Filters: `team`, `user_id`, `org_unit_id`; `limit` max 1000                 |
-| Scorecard results       | `get_scorecard_summary`                   | Dates `YYYY-MM-DD`, end exclusive; `show_by` = Group Name or User Name                                    |
-| Available scorecards    | `list_scorecards`                         | Resolve a scorecard name to an ID here                                                                    |
-| The conversation itself | `list_calls`                              | `call_id` + `include=transcription,scorecard`; `include_recording` = `true` to listen (expires in 7 days) |
-| Resolve a person        | `search`, `list_users`                    | Returns the `user_id` the filters need                                                                    |
-| Label a scored call     | `add_call_title`                          | Write, Admin only — confirm the ID and text first                                                         |
-| New / copied scorecard  | `create_scorecard`, `duplicate_scorecard` | Write — Admin only                                                                                        |
-| Retire a scorecard      | `archive_scorecard`                       | Admin only. Destructive: removes it from active use, keeps scored history; no unarchive tool              |
+| Goal                    | Tool                                        | Notes                                                                                                     |
+| ----------------------- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Compare agents          | `get_agent_performance`                     | Admin, Standard or Read Only. Filters: `team`, `user_id`, `org_unit_id`; `limit` max 1000                 |
+| Scorecard results       | `get_scorecard_summary`                     | Dates `YYYY-MM-DD`, end exclusive; `show_by` = Group Name or User Name                                    |
+| Available scorecards    | `list_scorecards`                           | Resolve a scorecard name to an ID here                                                                    |
+| The conversation itself | `list_calls`                                | `call_id` + `include=transcription,scorecard`; `include_recording` = `true` to listen (expires in 7 days) |
+| Resolve a person        | `search`, `list_users`                      | Returns the `user_id` the filters need                                                                    |
+| Label a scored call     | `add_call_title`                            | Write, Admin only — confirm the ID and text first                                                         |
+| New / copied scorecard  | `create_scorecard` (`copy_from_id` to copy) | Write — Admin only                                                                                        |
+| Retire a scorecard      | `archive_scorecard`                         | Admin only. Destructive: removes it from active use, keeps scored history; no unarchive tool              |
 
 ## Output requirements
 

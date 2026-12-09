@@ -9,7 +9,7 @@ Turn raw Convirza call records into a report someone can act on. Every number in
 
 ## Workflow
 
-1. **Fix the window and the scope.** Convert whatever the user said ("this month", "last week") into explicit ISO 8601 UTC `start_date` / `end_date` values and state the window you used in your answer. If they named a team, location or division, call `list_groups` with `view` "tree" first and use the resulting `org_unit_id` — never filter by group name.
+1. **Fix the window and the scope.** Convert whatever the user said ("this month", "last week") into explicit ISO 8601 UTC `start_date` / `end_date` values and state the window you used in your answer. If they named a team, location or division, pass its name as `group` to `list_calls` (and a named campaign as `campaign`); the tool resolves both and errors with the close matches if a name is unknown or ambiguous. Other tools still need the `org_unit_id` from `list_groups` with `view` "tree".
 2. **Pick the right entry tool** for the question:
     - call volume, outcomes, a call log → `list_calls`
     - one specific call → `list_calls` with `call_id`
@@ -32,7 +32,7 @@ Turn raw Convirza call records into a report someone can act on. Every number in
 | AI-flagged lost opportunities | `get_opportunity_recovery` | Filter with `insight_ids`, `org_unit_id`; no date filter |
 | Website (DNI) attribution | `get_attribution_engine` | DNI-tracked calls only; UTM, gclid, referrer per call; filter with `org_unit_id`, sort with `sort_by`; no date filter |
 | SMS threads | `list_sms_conversations` | `type` = allOpen, assignedToYou, unassigned, close |
-| Resolve names to IDs | `search`, `list_campaigns`, `list_groups` | Always before filtering |
+| Resolve names to IDs | `search`, `list_campaigns`, `list_groups` | Not needed for `list_calls`: pass `group` / `campaign` by name |
 | Score a recording | `upload_call` | mp3 or wav via `recording_url` or an attached `recording_file`; needs `call_date`, `org_unit_id`, `caller_id`, `ring_to`. No `call_id` comes back — poll `list_calls` with the returned `external_id`, then `list_calls` with that `call_id` and `include` = "scorecard,indicators,transcription". For a local file the tool cannot receive, omit both: the user drops it into the upload box (or opens the returned "upload_url") and sees the score there. When call details are known but no URL or file was given, first ask the user: paste a recording URL, or upload the file in the upload box? |
 
 Everything except `upload_call` is read-only. `upload_call` adds a call — confirm the group and phone numbers with the user first. When it returns `conversation_analytics_enabled: false`, tell the user the call will not be transcribed or scored; do not promise a score.

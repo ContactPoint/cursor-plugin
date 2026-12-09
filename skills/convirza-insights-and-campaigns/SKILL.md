@@ -18,7 +18,7 @@ This skill sets up the measurement, not the report. Everything created here chan
 
 **New customer with no campaigns yet?** Ask how they group their marketing today (by season, location, channel) and mirror it: one campaign per initiative ("Fall Billboards 2026"), not one per number. For a full first-time setup with numbers, follow the first-time setup workflow in the `convirza-number-provisioning` skill.
 
-1. `list_campaigns` to check for an existing campaign before creating a near-duplicate; `list_industries` for the valid industry values.
+1. `list_campaigns` to check for an existing campaign before creating a near-duplicate. Leave `org_unit_id` out of `create_campaign` unless the user named a group: it defaults to theirs.
 2. Show the record, get approval, then `create_campaign` once (Admin role only). Only `campaign_name` and `org_unit_id` are needed — owner, start (now), timezone, spend and conversion value default.
 3. `update_campaign` changes only the fields you send. `delete_campaign` is a **soft delete** that preserves historical attribution — say that, because users expect deletion to break their old reports and it does not.
 4. Explain the link to numbers: a campaign only collects data once tracking numbers point at it via `create_tracking_number` — a route's `campaign_id` cannot be changed afterwards, so pick the campaign before creating the route.
@@ -32,18 +32,17 @@ This skill sets up the measurement, not the report. Everything created here chan
 
 ## Workflow — scorecards and tags
 
-`list_scorecards`, `create_scorecard`, `duplicate_scorecard` (copies all criteria) and `archive_scorecard` (retires it, keeps scored history). For reviewing results, use the `convirza-agent-quality` skill. Tags are freeform labels: `list_tags`, `create_tag` (accepts several at once and reports duplicates), `update_tag` (rename), `delete_tag` (soft delete). Cross-check against `list_tracking_numbers` before retiring anything a live configuration may reference.
+`list_scorecards`, `create_scorecard` (pass `copy_from_id` to copy one with all its criteria) and `archive_scorecard` (retires it, keeps scored history). For reviewing results, use the `convirza-agent-quality` skill. Tags are freeform labels: `list_tags`, `create_tag` (accepts several at once and reports duplicates), `update_tag` (rename), `delete_tag` (soft delete). Cross-check against `list_tracking_numbers` before retiring anything a live configuration may reference.
 
 ## Tools
 
-| Area            | Read                   | Write                                                                                              |
-| --------------- | ---------------------- | -------------------------------------------------------------------------------------------------- |
-| Campaigns       | `list_campaigns`       | `create_campaign`, `update_campaign`, `delete_campaign` (soft), `move_campaign` (to another group) |
-| Insights        | `list_insights`        | `create_insight`, `delete_insight`                                                                 |
-| Custom insights | `list_custom_insights` | `create_custom_insight`, `update_custom_insight`, `delete_custom_insight`                          |
-| Scorecards      | `list_scorecards`      | `create_scorecard`, `duplicate_scorecard`, `archive_scorecard`                                     |
-| Tags            | `list_tags`            | `create_tag`, `update_tag`, `delete_tag` (soft)                                                    |
-| Reference data  | `list_industries`      | —                                                                                                  |
+| Area            | Read                   | Write                                                                                                                                 |
+| --------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Campaigns       | `list_campaigns`       | `create_campaign`, `update_campaign`, `delete_campaign` (soft); move to another group with `update_campaign` + `destination_group_id` |
+| Insights        | `list_insights`        | `create_insight`, `delete_insight`                                                                                                    |
+| Custom insights | `list_custom_insights` | `create_custom_insight`, `update_custom_insight`, `delete_custom_insight`                                                             |
+| Scorecards      | `list_scorecards`      | `create_scorecard` (`copy_from_id` to copy), `archive_scorecard`                                                                      |
+| Tags            | `list_tags`            | `create_tag`, `update_tag`, `delete_tag` (soft)                                                                                       |
 
 Campaign, insight, custom insight, scorecard and call-title writes require the Admin role. Tag writes and call action templates allow Admin or Standard.
 
