@@ -23,7 +23,7 @@ Read the "Two ways to send data out" table in the `convirza-integrations` skill 
 
 ### Event subscription receiver (signed)
 
-Build and deploy the endpoint **before** calling `create_subscription`. Creation sends a test request and fails unless the endpoint answers 2xx within 5 seconds.
+Build and deploy the endpoint **before** the subscription is created in the Convirza portal. Creation sends a test request and fails unless the endpoint answers 2xx within 5 seconds.
 
 The endpoint must:
 
@@ -68,7 +68,7 @@ app.post("/convirza/events", express.raw({ type: "*/*" }), (req, res) => {
 });
 ```
 
-Once deployed: create the subscription (Admin, confirm first). It returns `webhook_secret_link`. Tell the user to open it within 10 minutes and store the secret as `CONVIRZA_WEBHOOK_SECRET` in their environment or secret manager.
+Once deployed: the user (Admin) creates the subscription in the Convirza portal, which shows its signing secret. Tell the user to store the secret as `CONVIRZA_WEBHOOK_SECRET` in their environment or secret manager.
 
 ### Call webhook receiver (not signed)
 
@@ -78,11 +78,11 @@ Call webhooks carry no signature, so the endpoint authenticates the sender itsel
 - A shared token sent as a `static_parameters` entry (POST, so it travels in the body rather than the URL). Generate it with a CSPRNG, store it in the user's environment, and compare it in constant time.
 - Say plainly in the code comments and to the user that these deliveries are unsigned.
 
-Then create the webhook and the call action template that triggers it (see `convirza-integrations`).
+Then the user creates the webhook in the Convirza portal, and you create the call action template that triggers it (see `convirza-integrations`).
 
 ## Workflow — calling the Convirza API
 
-1. `create_oauth_credentials` (Admin, confirm first) returns a `client_id` and `client_secret_link`. The user opens the link within 10 minutes and stores both values as environment variables, e.g. `CONVIRZA_API_KEY` and `CONVIRZA_API_SECRET`.
+1. `create_oauth_credential` (Admin, confirm first) returns a `client_id` and `client_secret_link`. The user opens the link within 10 minutes and stores both values as environment variables, e.g. `CONVIRZA_API_KEY` and `CONVIRZA_API_SECRET`.
 2. Exchange them for a token: `POST https://platform-oauth.convirza.com/token/client-credentials` with the JSON body `{ "grant_type": "client_credentials", "api_key": <client_id>, "api_secret": <client_secret> }`. The response is `{ access_token, token_type: "Bearer", expires_in: 604800 }`.
 3. Call the API with `Authorization: Bearer <access_token>`. Cache the token and fetch a new one before the 7 days run out, or when a request returns 401.
 4. Production base URLs: OAuth `https://platform-oauth.convirza.com`, API `https://platform-api.convirza.com/v3`. Read them from configuration (e.g. `CONVIRZA_OAUTH_URL`, `CONVIRZA_API_URL`) with these as the defaults, rather than hard-coding them in each call.
@@ -93,7 +93,7 @@ Then create the webhook and the call action template that triggers it (see `conv
 | Issue                                  | What to do                                                                                                           |
 | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | Every signature check fails            | The body was parsed before verification, or the wrong secret is loaded. Verify against the raw bytes                 |
-| `create_subscription` fails with 400   | The endpoint is not deployed, is not HTTPS, took over 5 seconds, or rejected the unsigned test request               |
+| Creating a subscription fails with 400 | The endpoint is not deployed, is not HTTPS, took over 5 seconds, or rejected the unsigned test request               |
 | The same event is handled twice        | Retries reuse `X-Webhook-Idempotency-Key`. De-duplicate on it, not on `X-Webhook-ID`                                 |
 | Token request returns 401              | Wrong key or secret, or the credential was rotated or deleted. Check with `list_oauth_credentials`                   |
 | Phone numbers on the site never change | DNI is not enabled for that org unit, or the snippet is missing from the shared head. Recheck with `get_dni_snippet` |
@@ -102,5 +102,5 @@ Then create the webhook and the call action template that triggers it (see `conv
 
 - **Decline** to write a secret, token or API key into source code, a config file under version control, a test or a commit.
 - **Decline** to skip signature verification on a subscription receiver to "get it working".
-- **Ask first** before any account write (`create_subscription`, `create_webhook`, `create_oauth_credentials`, `create_dni_setting`), and show the code diff before editing files.
+- **Ask first** before any account write (`create_call_action_template`, `create_oauth_credential`, `create_dni_setting`), and show the code diff before editing files.
 - **Stop** if the user wants call recordings or transcripts sent to a third-party system and has not confirmed they may share that content.
